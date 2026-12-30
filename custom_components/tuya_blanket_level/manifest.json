@@ -1,0 +1,13 @@
+{
+  "domain": "tuya_blanket_level",
+  "name": "Tuya Blanket Level",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["tuya"],
+  "documentation": "https://github.com/dominicklb/tuya-blanket-level",
+  "integration_type": "helper",
+  "iot_class": "cloud_push",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

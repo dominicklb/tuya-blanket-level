@@ -1,0 +1,19 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Tuya Blanket Level is already set up."
+    },
+    "step": {
+      "user": {
+        "description": "Adds a heat level control to each Tuya electric blanket that reports its level as a number. It uses the Tuya integration you already set up."
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "level": {
+        "name": "Level"
+      }
+    }
+  }
+}
