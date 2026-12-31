@@ -9,7 +9,7 @@ from . import BlanketConfigEntry
 from .const import CODE_LEVEL, SCHEDULES, schedule_code
 from .entity import BlanketEntity
 from .link import BlanketLink
-from .schedule import check_no_overlap
+from .schedule import async_set_schedule, schedule_codes
 
 
 async def async_setup_entry(
@@ -68,7 +68,7 @@ class BlanketScheduleLevel(BlanketEntity, NumberEntity):
     def __init__(self, link: BlanketLink, number: int) -> None:
         """Set up the level, up to the controller's highest heat level."""
         code = schedule_code(number, "level")
-        super().__init__(link, code, code)
+        super().__init__(link, code, code, dp_codes=schedule_codes(number))
         self._number = number
         self._attr_native_max_value = link.level_range.get("max", 20)
 
@@ -79,8 +79,5 @@ class BlanketScheduleLevel(BlanketEntity, NumberEntity):
         return None if value is None else float(value)
 
     async def async_set_native_value(self, value: float) -> None:
-        """Set the level; turning a schedule on must not make it overlap the other."""
-        level = round(value)
-        if level:
-            check_no_overlap(self._link, self._number, level=level)
-        await self._link.async_set(self._code, level)
+        """Set the level, sending the whole schedule; it must not overlap the other."""
+        await async_set_schedule(self._link, self._number, level=round(value))

@@ -40,7 +40,11 @@ the maker's app, one at a time, while watching what the controller reported:
 | 116 | Schedules on |
 | 117 | Fault: on with the blanket unplugged from the controller |
 
-Removing a schedule in the app sets only its level to 0; its times stay. The timer
+Removing a schedule in the app sets only its level to 0; its times stay. A command that
+changes just a schedule's level or one of its times is acknowledged by the controller and
+then ignored, while the app's changes arrive as a whole schedule. So every change here
+sends all five values of that schedule together (0.3.0 sent only the changed part, and its
+schedule edits did nothing). The schedules on/off value works on its own. The timer
 values are `1_hr`, `1_hr_30_min`, … `11_hr_30_min`, `12_hr`. Tuya's spec also lists
 `cancel`, which this integration never sends: it may turn the auto-off safety timer off.
 Other Tuya blankets get only the four standard entities, since their extra data points

@@ -11,7 +11,7 @@ from . import BlanketConfigEntry
 from .const import SCHEDULES, schedule_code
 from .entity import BlanketEntity
 from .link import BlanketLink
-from .schedule import check_no_overlap
+from .schedule import async_set_schedule, schedule_codes
 
 
 async def async_setup_entry(
@@ -41,7 +41,7 @@ class BlanketScheduleTime(BlanketEntity, TimeEntity):
         self._hour = schedule_code(number, f"{edge}_hour")
         self._minute = schedule_code(number, f"{edge}_minute")
         code = schedule_code(number, edge)
-        super().__init__(link, code, code, dp_codes=(self._hour, self._minute))
+        super().__init__(link, code, code, dp_codes=schedule_codes(number))
 
     @property
     def native_value(self) -> time | None:
@@ -54,12 +54,9 @@ class BlanketScheduleTime(BlanketEntity, TimeEntity):
         return time(hour, minute)
 
     async def async_set_value(self, value: time) -> None:
-        """Set the hour and the minute together."""
-        check_no_overlap(
+        """Set the hour and the minute, sending the whole schedule."""
+        await async_set_schedule(
             self._link,
             self._number,
             **{f"{self._edge}_hour": value.hour, f"{self._edge}_minute": value.minute},
-        )
-        await self._link.async_set_many(
-            {self._hour: value.hour, self._minute: value.minute}
         )

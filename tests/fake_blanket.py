@@ -3,7 +3,9 @@
 It plays the device side of the protocol the way real controllers do: it
 proves it knows the local key during the handshake, answers queries and
 commands, pushes a status report after every change, and drops the connection
-when a frame does not authenticate (a wrong key). test_protocol.py checks it
+when a frame does not authenticate (a wrong key). Like the Beautyrest
+controller, it takes a schedule only as a whole: a command that changes part of
+one is acknowledged and then ignored. test_protocol.py checks it
 against the real tinytuya library, so the other tests can trust it.
 """
 
@@ -34,6 +36,11 @@ LOCAL_KEY = "0123456789abcdef"
 # What a real Secure Comfort controller reports, blanket plugged in: power,
 # level, timer, preheat, then two schedules (106-115), schedules on (116) and
 # the fault flag (117).
+SCHEDULE_BLOCKS = (
+    frozenset(str(dp) for dp in range(106, 111)),
+    frozenset(str(dp) for dp in range(111, 116)),
+)
+
 DEFAULT_DPS = {
     "1": False,
     "2": 10,
@@ -176,6 +183,11 @@ class FakeBlanket:
                     if not self.ack_commands:
                         continue
                     session.send(CT.CONTROL_NEW, b"", session.key)
+                    if any(
+                        block & changes.keys() and not block <= changes.keys()
+                        for block in SCHEDULE_BLOCKS
+                    ):
+                        continue
                     self.dps.update(changes)
                     self._push(changes)
                 elif msg.cmd == CT.HEART_BEAT:

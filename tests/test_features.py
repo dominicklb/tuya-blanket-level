@@ -63,7 +63,7 @@ async def _set_level(hass: HomeAssistant, entity_id: str, value: int) -> None:
 async def test_schedules_show_and_set(
     hass: HomeAssistant, entity_registry: er.EntityRegistry, point_at: FakeBlanket
 ) -> None:
-    """Each schedule field reaches the controller; a time is one command."""
+    """Each change reaches the controller as its whole schedule, in one command."""
     await _ready(hass)
     assert _state(hass, SCHEDULES) == STATE_OFF
     assert _state(hass, S1_LEVEL) == "0.0"
@@ -84,9 +84,9 @@ async def test_schedules_show_and_set(
     )
     await _settle(hass, lambda: _state(hass, SCHEDULES) == STATE_ON)
     assert point_at.commands == [
-        {"107": 21, "108": 5},
-        {"109": 22, "110": 47},
-        {"106": 15},
+        {"106": 0, "107": 21, "108": 5, "109": 0, "110": 0},
+        {"106": 0, "107": 21, "108": 5, "109": 22, "110": 47},
+        {"106": 15, "107": 21, "108": 5, "109": 22, "110": 47},
         {"116": True},
     ]
 
@@ -135,9 +135,9 @@ async def test_overlapping_schedules_are_refused(
             blocking=True,
         )
     assert point_at.commands[sent:] == [
-        {"112": 22, "113": 59},
-        {"112": 23, "113": 0},
-        {"111": 2},
+        {"111": 0, "112": 22, "113": 59, "114": 6, "115": 30},
+        {"111": 0, "112": 23, "113": 0, "114": 6, "115": 30},
+        {"111": 2, "112": 23, "113": 0, "114": 6, "115": 30},
     ]
 
     # A schedule that is off can be moved anywhere.
