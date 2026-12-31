@@ -1,0 +1,14 @@
+{
+  "entity": {
+    "number": {
+      "level": { "default": "mdi:thermometer-lines" }
+    },
+    "select": {
+      "timer": { "default": "mdi:timer-outline" }
+    },
+    "switch": {
+      "power": { "default": "mdi:heat-wave" },
+      "preheat": { "default": "mdi:fire" }
+    }
+  }
+}

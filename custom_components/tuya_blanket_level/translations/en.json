@@ -1,19 +1,44 @@
 {
   "config": {
     "abort": {
-      "single_instance_allowed": "Tuya Blanket Level is already set up."
+      "no_blankets": "No electric blanket that can be controlled locally was found in the Tuya integration. Set up Tuya first and add the blankets in the Smart Life app.",
+      "single_instance_allowed": "Tuya Blanket Local is already set up."
     },
     "step": {
       "user": {
-        "description": "Adds a heat level control to each Tuya electric blanket that reports its level as a number. It uses the Tuya integration you already set up."
+        "description": "Controls these blankets directly over your home network: {blankets}.\n\nEach controller's local key is copied from the Tuya integration and stays in Home Assistant. After that, the blankets keep working when Tuya or the internet is down."
       }
     }
   },
   "entity": {
     "number": {
-      "level": {
-        "name": "Level"
+      "level": { "name": "Level" }
+    },
+    "select": {
+      "timer": {
+        "name": "Auto-off timer",
+        "state": {
+          "12_hr": "12 hours"
+        }
       }
+    },
+    "switch": {
+      "power": { "name": "Power" },
+      "preheat": { "name": "Preheat" }
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "{name} did not accept the change: {error}"
+    },
+    "not_connected": {
+      "message": "{name} is not connected right now."
+    }
+  },
+  "issues": {
+    "key_rejected": {
+      "title": "{name} refuses its local key",
+      "description": "{name} has refused the local key several times in a row. This usually means the controller was paired again in the Smart Life app, which gives it a new key.\n\nReload the Tuya integration so it downloads the new key; this integration picks it up by itself."
     }
   }
 }
