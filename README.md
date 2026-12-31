@@ -11,10 +11,40 @@ Each blanket controller gets:
 |---|---|
 | Power | Turns that side on or off |
 | Level | Heat level, for example 1–20 |
-| Preheat | The controller's preheat mode |
-| Auto-off timer | How long the controller stays on before it turns itself off |
+| Preheat | Level 20 for one hour (the controller sets the timer to 1 hour). Turning it off leaves the side on, at level 10 |
+| Auto-off timer | How long the side stays on before it turns itself off: 1 to 12 hours, in half hours. Like the maker's app, it can only be set while the side is on |
 
-Changes made on the controller show up in Home Assistant within a second.
+The Secure Comfort controller also gets everything its app offers:
+
+| Entity | What it does |
+|---|---|
+| Schedules | Turns the controller's two built-in daily schedules on or off. Same as holding the controller's middle button for 5 seconds; the clock icon shows while they're on |
+| Schedule 1 level, Schedule 2 level | The heat level of each schedule, 0–20. 0 turns that schedule off |
+| Schedule 1 start / end, Schedule 2 start / end | When each schedule runs. A schedule may run past midnight. The two may not overlap (an end time is part of its schedule: end one at 22:59 and start the other at 23:00) |
+| Problem | On while the controller reports a fault. Seen with no blanket plugged into the controller |
+
+The schedules run on the controller itself, so they keep working when Home Assistant
+is down. Changes made on the controller or in the app show up in Home Assistant within
+a second.
+
+### How the extra settings were learned
+
+Tuya's own description of this product lists only power, level, timer and preheat. The
+controller reports twelve more values (data points 106–117). Each setting was changed in
+the maker's app, one at a time, while watching what the controller reported:
+
+| Data point | Meaning |
+|---|---|
+| 106, 107, 108, 109, 110 | Schedule 1: level, start hour, start minute, end hour, end minute |
+| 111, 112, 113, 114, 115 | Schedule 2: the same |
+| 116 | Schedules on |
+| 117 | Fault: on with the blanket unplugged from the controller |
+
+Removing a schedule in the app sets only its level to 0; its times stay. The timer
+values are `1_hr`, `1_hr_30_min`, … `11_hr_30_min`, `12_hr`. Tuya's spec also lists
+`cancel`, which this integration never sends: it may turn the auto-off safety timer off.
+Other Tuya blankets get only the four standard entities, since their extra data points
+may mean something else (see `PRODUCT_EXTRA_DPS` in `const.py`).
 
 ## How it works
 
@@ -73,8 +103,10 @@ Keep the Tuya integration installed: it is where a new key comes from after a re
 ## Limits
 
 - Protocol 3.5 only. Older Tuya devices (3.1 to 3.4) are not supported.
-- Auto-off timer: only `12_hr` has been confirmed on the controller so far. Any other
-  value the controller reports is added to the list.
+- The timer's remaining time isn't reported by the controller, so it isn't shown.
+- The Problem sensor's meaning comes from one observation (no blanket plugged in); the
+  manual's error codes E and E1–E4 may also set it.
+- Upgrading from 0.2 adds the new entities by itself; nothing else changes.
 
 ## Tests
 

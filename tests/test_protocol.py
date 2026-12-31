@@ -20,7 +20,7 @@ from custom_components.tuya_blanket_level._tinytuya.message_helper import (
 )
 from custom_components.tuya_blanket_level.protocol import KeyRejected, TuyaLocalClient
 
-from .fake_blanket import DEVICE_ID, LOCAL_KEY, FakeBlanket
+from .fake_blanket import DEFAULT_DPS, DEVICE_ID, LOCAL_KEY, FakeBlanket
 
 
 async def _wait_for(predicate, timeout: float = 3.0) -> None:
@@ -47,7 +47,7 @@ async def test_fake_blanket_matches_tinytuya(fake_blanket: FakeBlanket) -> None:
         return status, result
 
     status, result = await asyncio.to_thread(run)
-    assert status["dps"] == {"1": False, "2": 10, "5": "12_hr", "8": False}
+    assert status["dps"] == DEFAULT_DPS
     assert result["dps"] == {"2": 15}
     assert fake_blanket.dps["2"] == 15
 
@@ -59,7 +59,7 @@ async def test_query_command_and_push(fake_blanket: FakeBlanket) -> None:
         "127.0.0.1", DEVICE_ID, LOCAL_KEY, reports.append, port=fake_blanket.port
     )
     try:
-        assert await client.query() == {"1": False, "2": 10, "5": "12_hr", "8": False}
+        assert await client.query() == DEFAULT_DPS
 
         await client.set_dps({"1": True})
         assert fake_blanket.commands == [{"1": True}]

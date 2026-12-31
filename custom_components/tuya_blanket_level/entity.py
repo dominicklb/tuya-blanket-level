@@ -15,11 +15,22 @@ class BlanketEntity(Entity):
     _attr_has_entity_name = True
     _attr_should_poll = False
 
-    def __init__(self, link: BlanketLink, code: str, translation_key: str) -> None:
-        """Set up the entity for the data point named ``code``."""
+    def __init__(
+        self,
+        link: BlanketLink,
+        code: str,
+        translation_key: str,
+        dp_codes: tuple[str, ...] | None = None,
+    ) -> None:
+        """Set up the entity for the data point named ``code``.
+
+        An entity made of several data points (a time is an hour and a minute)
+        names them in ``dp_codes``; ``code`` then only names the entity.
+        """
         self._link = link
         self._code = code
-        self._dp = str(link.dp_ids[code])
+        self._dp_codes = dp_codes or (code,)
+        self._dps = tuple(str(link.dp_ids[c]) for c in self._dp_codes)
         self._attr_translation_key = translation_key
         # The level keeps the unique id it had in version 0.1, so its entity id
         # and history carry over.
@@ -34,12 +45,12 @@ class BlanketEntity(Entity):
 
     @property
     def available(self) -> bool:
-        """Available while connected and the controller has reported this value."""
-        return self._link.connected and self._dp in self._link.values
+        """Available while connected and the controller has reported its values."""
+        return self._link.connected and all(dp in self._link.values for dp in self._dps)
 
     @property
     def _value(self) -> Any:
-        return self._link.values.get(self._dp)
+        return self._link.values.get(self._dps[0])
 
     async def async_added_to_hass(self) -> None:
         """Follow the controller's reports."""

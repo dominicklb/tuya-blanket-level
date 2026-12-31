@@ -1,15 +1,19 @@
 {
   "domain": "tuya_blanket_level",
   "name": "Tuya Blanket Local",
-  "after_dependencies": ["tuya"],
+  "after_dependencies": [
+    "tuya"
+  ],
   "codeowners": [],
   "config_flow": true,
-  "dependencies": ["network"],
+  "dependencies": [
+    "network"
+  ],
   "documentation": "https://github.com/dominicklb/tuya-blanket-level",
   "integration_type": "hub",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/dominicklb/tuya-blanket-level/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

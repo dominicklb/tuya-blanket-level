@@ -31,7 +31,18 @@ from custom_components.tuya_blanket_level._tinytuya.message_helper import (
 
 DEVICE_ID = "eb0000000000000000test"
 LOCAL_KEY = "0123456789abcdef"
-DEFAULT_DPS = {"1": False, "2": 10, "5": "12_hr", "8": False}
+# What a real Secure Comfort controller reports, blanket plugged in: power,
+# level, timer, preheat, then two schedules (106-115), schedules on (116) and
+# the fault flag (117).
+DEFAULT_DPS = {
+    "1": False,
+    "2": 10,
+    "5": "12_hr",
+    "8": False,
+    **{str(dp): 0 for dp in range(106, 116)},
+    "116": False,
+    "117": False,
+}
 
 
 class _Session:

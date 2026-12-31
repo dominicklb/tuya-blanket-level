@@ -9,6 +9,7 @@ from custom_components.tuya_blanket_level.const import (
     CONF_HOST,
     CONF_LOCAL_KEY,
     DOMAIN,
+    PRODUCT_EXTRA_DPS,
 )
 from custom_components.tuya_blanket_level.diagnostics import (
     async_get_config_entry_diagnostics,
@@ -130,6 +131,7 @@ async def test_upgrade_from_0_1_keeps_the_level_entity(
         "temp_set": 2,
         "countdown_set": 5,
         "preheat": 8,
+        **PRODUCT_EXTRA_DPS["zqa5ujrmha74xtrv"],
     }
 
 

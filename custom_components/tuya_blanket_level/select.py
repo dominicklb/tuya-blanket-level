@@ -2,10 +2,11 @@
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import BlanketConfigEntry
-from .const import CODE_TIMER, TIMER_OPTIONS
+from .const import CODE_POWER, CODE_TIMER, DOMAIN, TIMER_OPTIONS
 from .entity import BlanketEntity
 from .link import BlanketLink
 
@@ -45,5 +46,11 @@ class BlanketTimer(BlanketEntity, SelectEntity):
         return value if isinstance(value, str) else None
 
     async def async_select_option(self, option: str) -> None:
-        """Set the timer."""
+        """Set the timer; like the maker's app, only while the blanket is on."""
+        if CODE_POWER in self._link.dp_ids and not self._link.value(CODE_POWER):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="timer_needs_power",
+                translation_placeholders={"name": self._link.name},
+            )
         await self._link.async_set(self._code, option)

@@ -7,10 +7,15 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import BlanketConfigEntry
-from .const import CODE_POWER, CODE_PREHEAT
+from .const import CODE_POWER, CODE_PREHEAT, CODE_SCHEDULES
 from .entity import BlanketEntity
 
-SWITCHES = ((CODE_POWER, "power"), (CODE_PREHEAT, "preheat"))
+# Schedules: whether the two built-in schedules run (the clock icon).
+SWITCHES = (
+    (CODE_POWER, "power"),
+    (CODE_PREHEAT, "preheat"),
+    (CODE_SCHEDULES, "schedules"),
+)
 
 
 async def async_setup_entry(

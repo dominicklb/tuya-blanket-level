@@ -49,14 +49,16 @@ from .fake_blanket import DEVICE_ID, LOCAL_KEY  # noqa: E402
 DEVICE_NAME = "Dom Electric Blanket"
 
 
-def tuya_blanket(local_key: str = LOCAL_KEY) -> SimpleNamespace:
+def tuya_blanket(
+    local_key: str = LOCAL_KEY, product_id: str = "zqa5ujrmha74xtrv"
+) -> SimpleNamespace:
     """A blanket as the Tuya integration's SDK describes it."""
     return SimpleNamespace(
         id=DEVICE_ID,
         name=DEVICE_NAME,
         category="dr",
         local_key=local_key,
-        product_id="zqa5ujrmha74xtrv",
+        product_id=product_id,
         product_name="Secure Comfort",
         local_strategy={
             1: {"status_code": "switch"},

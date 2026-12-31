@@ -220,9 +220,18 @@ class BlanketLink:
 
     # Commands
 
+    def value(self, code: str) -> Any:
+        """The last value the controller reported for ``code``, or None."""
+        dp = self.dp_ids.get(code)
+        return None if dp is None else self.values.get(str(dp))
+
     async def async_set(self, code: str, value: Any) -> None:
         """Set one value on the controller."""
-        dp = str(self.dp_ids[code])
+        await self.async_set_many({code: value})
+
+    async def async_set_many(self, changes: dict[str, Any]) -> None:
+        """Set several values on the controller in one command."""
+        dps = {str(self.dp_ids[code]): value for code, value in changes.items()}
         client = self._client
         if client is None or not self.connected:
             raise HomeAssistantError(
@@ -231,14 +240,14 @@ class BlanketLink:
                 translation_placeholders={"name": self.name},
             )
         try:
-            await client.set_dps({dp: value})
+            await client.set_dps(dps)
         except TuyaLocalError as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="command_failed",
                 translation_placeholders={"name": self.name, "error": str(err)},
             ) from err
-        if self.values.get(dp) != value:
+        if any(self.values.get(dp) != value for dp, value in dps.items()):
             self._schedule_confirm()
 
     @callback

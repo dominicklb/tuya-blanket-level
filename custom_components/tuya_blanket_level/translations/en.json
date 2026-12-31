@@ -11,20 +11,76 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "fault": {
+        "name": "Problem"
+      }
+    },
     "number": {
-      "level": { "name": "Level" }
+      "level": {
+        "name": "Level"
+      },
+      "schedule_1_level": {
+        "name": "Schedule 1 level"
+      },
+      "schedule_2_level": {
+        "name": "Schedule 2 level"
+      }
     },
     "select": {
       "timer": {
         "name": "Auto-off timer",
         "state": {
+          "1_hr": "1 hour",
+          "1_hr_30_min": "1 hour 30 minutes",
+          "2_hr": "2 hours",
+          "2_hr_30_min": "2 hours 30 minutes",
+          "3_hr": "3 hours",
+          "3_hr_30_min": "3 hours 30 minutes",
+          "4_hr": "4 hours",
+          "4_hr_30_min": "4 hours 30 minutes",
+          "5_hr": "5 hours",
+          "5_hr_30_min": "5 hours 30 minutes",
+          "6_hr": "6 hours",
+          "6_hr_30_min": "6 hours 30 minutes",
+          "7_hr": "7 hours",
+          "7_hr_30_min": "7 hours 30 minutes",
+          "8_hr": "8 hours",
+          "8_hr_30_min": "8 hours 30 minutes",
+          "9_hr": "9 hours",
+          "9_hr_30_min": "9 hours 30 minutes",
+          "10_hr": "10 hours",
+          "10_hr_30_min": "10 hours 30 minutes",
+          "11_hr": "11 hours",
+          "11_hr_30_min": "11 hours 30 minutes",
           "12_hr": "12 hours"
         }
       }
     },
     "switch": {
-      "power": { "name": "Power" },
-      "preheat": { "name": "Preheat" }
+      "power": {
+        "name": "Power"
+      },
+      "preheat": {
+        "name": "Preheat"
+      },
+      "schedules": {
+        "name": "Schedules"
+      }
+    },
+    "time": {
+      "schedule_1_start": {
+        "name": "Schedule 1 start"
+      },
+      "schedule_1_end": {
+        "name": "Schedule 1 end"
+      },
+      "schedule_2_start": {
+        "name": "Schedule 2 start"
+      },
+      "schedule_2_end": {
+        "name": "Schedule 2 end"
+      }
     }
   },
   "exceptions": {
@@ -33,6 +89,12 @@
     },
     "not_connected": {
       "message": "{name} is not connected right now."
+    },
+    "schedules_overlap": {
+      "message": "The two schedules of {name} can't overlap. End one before the other starts, for example at 22:59 and 23:00."
+    },
+    "timer_needs_power": {
+      "message": "Turn {name} on before setting its auto-off timer."
     }
   },
   "issues": {

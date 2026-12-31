@@ -24,6 +24,7 @@ from .const import (
     CONF_PRODUCT_ID,
     CONF_PRODUCT_NAME,
     KNOWN_CODES,
+    PRODUCT_EXTRA_DPS,
     TUYA_DOMAIN,
 )
 
@@ -90,11 +91,24 @@ def describe(device: Any) -> dict[str, Any] | None:
             if isinstance(values.get(key), int):
                 level_range[key] = values[key]
 
-    return {
-        CONF_NAME: device.name,
-        CONF_LOCAL_KEY: local_key,
-        CONF_PRODUCT_ID: getattr(device, "product_id", None),
-        CONF_PRODUCT_NAME: getattr(device, "product_name", None),
-        CONF_DPS: dps,
-        CONF_LEVEL_RANGE: level_range,
-    }
+    return with_product_extras(
+        {
+            CONF_NAME: device.name,
+            CONF_LOCAL_KEY: local_key,
+            CONF_PRODUCT_ID: getattr(device, "product_id", None),
+            CONF_PRODUCT_NAME: getattr(device, "product_name", None),
+            CONF_DPS: dps,
+            CONF_LEVEL_RANGE: level_range,
+        }
+    )
+
+
+def with_product_extras(data: dict[str, Any]) -> dict[str, Any]:
+    """Add the data points Tuya's spec leaves out for this product, if we know them.
+
+    Codes Tuya does list keep Tuya's numbers.
+    """
+    extra = PRODUCT_EXTRA_DPS.get(data.get(CONF_PRODUCT_ID) or "")
+    if not extra:
+        return data
+    return {**data, CONF_DPS: {**extra, **data[CONF_DPS]}}

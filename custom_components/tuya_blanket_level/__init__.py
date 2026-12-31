@@ -26,9 +26,15 @@ from .const import (
     TUYA_DOMAIN,
 )
 from .link import BlanketLink
-from .tuya_import import blankets_from_tuya, local_key_from_tuya
+from .tuya_import import blankets_from_tuya, local_key_from_tuya, with_product_extras
 
-PLATFORMS = [Platform.NUMBER, Platform.SELECT, Platform.SWITCH]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SWITCH,
+    Platform.TIME,
+]
 
 type BlanketConfigEntry = ConfigEntry[dict[str, BlanketLink]]
 
@@ -69,6 +75,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: BlanketConfigEntry) -> b
     elif _merge_from_tuya(devices, from_tuya):
         for device_id, fresh in from_tuya.items():
             devices.setdefault(device_id, fresh)
+    # Blankets added by an older version gain the data points learned since.
+    devices = {
+        device_id: with_product_extras(data) for device_id, data in devices.items()
+    }
     if devices != entry.data.get(CONF_DEVICES):
         hass.config_entries.async_update_entry(
             entry, data={**entry.data, CONF_DEVICES: devices}

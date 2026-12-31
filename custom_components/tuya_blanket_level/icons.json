@@ -1,14 +1,45 @@
 {
   "entity": {
     "number": {
-      "level": { "default": "mdi:thermometer-lines" }
+      "level": {
+        "default": "mdi:thermometer-lines"
+      },
+      "schedule_1_level": {
+        "default": "mdi:calendar-clock"
+      },
+      "schedule_2_level": {
+        "default": "mdi:calendar-clock"
+      }
     },
     "select": {
-      "timer": { "default": "mdi:timer-outline" }
+      "timer": {
+        "default": "mdi:timer-outline"
+      }
     },
     "switch": {
-      "power": { "default": "mdi:heat-wave" },
-      "preheat": { "default": "mdi:fire" }
+      "power": {
+        "default": "mdi:heat-wave"
+      },
+      "preheat": {
+        "default": "mdi:fire"
+      },
+      "schedules": {
+        "default": "mdi:calendar-clock"
+      }
+    },
+    "time": {
+      "schedule_1_start": {
+        "default": "mdi:clock-start"
+      },
+      "schedule_1_end": {
+        "default": "mdi:clock-end"
+      },
+      "schedule_2_start": {
+        "default": "mdi:clock-start"
+      },
+      "schedule_2_end": {
+        "default": "mdi:clock-end"
+      }
     }
   }
 }
